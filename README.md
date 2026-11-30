@@ -108,7 +108,7 @@ assert set(SegmentFamily) == set(FAMILIES)
 ## As-run records
 
 ```python
-from hourplan_conformance import AS_RUN_RECORD_SCHEMA_VERSION   # "1.0": what producers write
+from hourplan_conformance import AS_RUN_RECORD_SCHEMA_VERSION   # "1.1": what producers write
 from hourplan_conformance.as_run_record import validate_as_run_record
 errors = validate_as_run_record(line_dict)   # [] means valid
 ```
@@ -146,6 +146,13 @@ and `product` (the brand it promotes). Every other family carries `title`, `code
 only the ids, plus `snapshot_reason`). A taken item has a `title`; a taken store has its
 `code`, `name` and `client`, and an `account` when it has one.
 
+**Filled later** (record 1.1). A field added to an item after its snapshot was taken, such as a
+record label back-filled from the copyright line, is named in the item's `filled_later` map
+with the UTC time it was added: `"filled_later": {"record_label": "2027-02-03T10:15:00.000Z"}`.
+Every name is a field the item carries. An item with nothing filled later leaves the map out,
+never null or empty. A royalty return can tell a value known when the track aired from one
+added since (meltingrock/fck-svc-stream#71).
+
 **Fields readers misread:**
 
 - **`elapsed_ms`** is media played through, including both crossfades. A natural end reports
@@ -161,7 +168,8 @@ Invariants beyond the schema: A1 an entry ends after it starts; A2 and A3 a gap'
 and time span run forwards; A4 an export's range is non-empty; A5 to A8 an entry's `outcome`
 agrees with its times, as rad-api-schedules derives it (`flushed` never started, `completed`,
 `ended_early` and `skipped` have ended or gone silent, `skipped` was skip-requested, `open`
-has neither ended nor gone silent).
+has neither ended nor gone silent); A9 every name in an item's `filled_later` is a field the
+item carries.
 
 ### `schema_version` of an as-run record
 
@@ -217,6 +225,21 @@ Invariants beyond the schema: H1 `since` is not after `occurred_at`; H2 `previou
 `schema_version` follows the as-run record's rule: a minor adds an optional field or a state and
 a reader accepts any minor of its major, so readers move first; a major removes, renames or
 retypes one.
+
+## 2.3.0 rollout order
+
+2.3.0 adds the item's optional `filled_later` map to the as-run record, record version 1.1
+(meltingrock/fck-svc-stream#90), and changes nothing else.
+
+1. Every reader of as-run lines moves to 2.3.0 **first**. A reader pinned below 2.3.0 rejects
+   an item carrying `filled_later` (`additionalProperties: false`). In our services that is
+   rad-api-schedules: its archive verification, `read_archived_month` and the export.
+   Anyone outside who validates our exports against the published schema needs 1.1 too.
+2. Moving rad-api-schedules to 2.3.0 also makes it stamp `"1.1"` on new lines. That is
+   harmless on its own: a line without `filled_later` reads the same under 1.0.
+3. Only then does anything write `filled_later` (the back-fill of empty music fields).
+
+Lines already archived as 1.0 stay valid: the major is unchanged, and they are never rewritten.
 
 ## 2.2.0 rollout order
 

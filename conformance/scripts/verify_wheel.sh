@@ -10,6 +10,7 @@ python3.11 -m venv /tmp/wheelcheck
 . /tmp/wheelcheck/bin/activate
 pip install --upgrade pip -q
 pip install dist/*.whl -q
+fixtures="$(cd .. && pwd)/fixtures"
 cd /tmp
 python -c "
 from importlib.resources import files
@@ -53,6 +54,13 @@ assert any('jingle' in e for e in validate_as_run_record({'record_type': 'header
     'export_id': plan['store_id'], 'generated_at': '2026-10-12T06:00:01.250Z', 'service': 'x',
     'filters': {'families': ['jingle']}, 'range': {'from': '2026-07-01T00:00:00.000Z',
     'to': '2026-10-01T00:00:00.000Z'}, 'archived_months': []}))
+import json, pathlib
+filled = json.loads(pathlib.Path('$fixtures/as-run-record/valid/entry_music_label_filled_later.json').read_text())
+assert filled['schema_version'] == AS_RUN_RECORD_SCHEMA_VERSION == '1.1'
+assert validate_as_run_record(filled) == [], validate_as_run_record(filled)
+filled['item'].pop('record_label')
+assert any(e.startswith('A9') for e in validate_as_run_record(filled)), validate_as_run_record(filled)
+print('wheel ships as-run record 1.1: filled_later validates, a name the item lacks fails A9')
 from hourplan_conformance import STORE_HEALTH_EVENT_SCHEMA_VERSION
 from hourplan_conformance.store_health_event import STATES, validate_store_health_event
 health = {'schema_version': STORE_HEALTH_EVENT_SCHEMA_VERSION, 'event_id': plan['store_id'],

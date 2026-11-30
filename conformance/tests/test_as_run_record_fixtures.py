@@ -49,7 +49,14 @@ def test_every_record_type_has_a_valid_line():
 
 
 def test_the_package_names_the_version_producers_write():
-    # Producers stamp this on every line; the first release of the record is 1.0.
-    assert AS_RUN_RECORD_SCHEMA_VERSION == "1.0"
+    # Producers stamp this on every line: 1.0 first, 1.1 added the item's optional filled_later.
+    assert AS_RUN_RECORD_SCHEMA_VERSION == "1.1"
     line = json.loads((VALID_DIR / "entry_music_completed.json").read_text())
     assert validate_as_run_record(dict(line, schema_version=AS_RUN_RECORD_SCHEMA_VERSION)) == []
+
+
+def test_a_1_0_line_still_reads():
+    # Archived lines are never rewritten: a 1.0 line without filled_later stays valid.
+    line = json.loads((VALID_DIR / "entry_music_completed.json").read_text())
+    assert line["schema_version"] == "1.0" and "filled_later" not in line["item"]
+    assert validate_as_run_record(line) == []
