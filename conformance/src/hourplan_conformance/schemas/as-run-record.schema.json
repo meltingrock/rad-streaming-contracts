@@ -276,6 +276,33 @@
         "snapshot_reason": {
           "type": "string",
           "minLength": 1
+        },
+        "filled_later": {
+          "$comment": "Fields filled in after the snapshot was taken (a back-fill), by name, with the UTC time each was added. Added in record 1.1. Present only when at least one field was filled later, never null or empty; every name must be a field this item carries (invariant A9).",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "title",
+              "code",
+              "media_number",
+              "artist",
+              "album_name",
+              "isrc_code",
+              "composer",
+              "publisher",
+              "copyright",
+              "record_label",
+              "arranger",
+              "job_code",
+              "production_code",
+              "client",
+              "product"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/utcMs"
+          }
         }
       },
       "allOf": [

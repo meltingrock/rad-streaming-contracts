@@ -178,5 +178,20 @@
   },
   "version_not_major_minor.json": {
     "expect": "is not 'major.minor'"
+  },
+  "filled_later_null.json": {
+    "expect": "filled_later"
+  },
+  "filled_later_empty.json": {
+    "expect": "filled_later"
+  },
+  "filled_later_field_not_carried.json": {
+    "expect": "A9"
+  },
+  "filled_later_not_an_item_field.json": {
+    "expect": "media_id"
+  },
+  "filled_later_local_time.json": {
+    "expect": "filled_later"
   }
 }

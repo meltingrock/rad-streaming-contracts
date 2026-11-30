@@ -7,7 +7,7 @@ RECORD_TYPES = ("header", "entry", "gap", "silence")
 
 # What a producer writes in `schema_version` today. Versioned apart from the contract:
 # adding an optional field is a minor, removing, renaming or retyping one is a major.
-AS_RUN_RECORD_SCHEMA_VERSION = "1.0"
+AS_RUN_RECORD_SCHEMA_VERSION = "1.1"   # 1.1 added the item's optional filled_later
 
 # Which schema reads a line, by the major of its `schema_version`. Archived lines are never
 # rewritten, so every major stays here, its schema frozen under schemas/v<major>/, for as
@@ -39,6 +39,11 @@ def _entry_invariants(line: dict[str, Any]) -> list[str]:
         errors.append("A7: a skipped entry has skip_requested_at")
     if outcome == "open" and closed:
         errors.append("A8: an open entry has neither ended_at nor silenced_at")
+    # A9: filled_later names only fields the item carries: a field filled later is present.
+    item = line["item"]
+    missing = sorted(set(item.get("filled_later", {})) - set(item))
+    if missing:
+        errors.append(f"A9: item.filled_later names {', '.join(missing)}, which the item does not carry")
     return errors
 
 
